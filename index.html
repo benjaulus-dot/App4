@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#020408">
+<title>B1 Command</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void:#020408;--panel:#080f1a;--surface:#0d1824;--surface2:#111f2e;
+  --border:rgba(0,210,255,0.1);--border2:rgba(0,210,255,0.06);
+  --teal:#00d2ff;--amber:#ffb300;--red:#ff3d3d;--green:#00ff88;--purple:#9b59ff;
+  --text:#e8f4ff;--text2:#5a8099;--text3:#2a4455;
+  --mono:'Share Tech Mono',monospace;--display:'Bebas Neue',sans-serif;
+  --ui:'Rajdhani',sans-serif;--body:'DM Sans',sans-serif;
+  --nav-h:68px;--safe:env(safe-area-inset-bottom,0px);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--void);color:var(--text);font-family:var(--body);overflow:hidden;-webkit-font-smoothing:antialiased;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,210,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,210,255,0.02) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.02) 2px,rgba(0,0,0,0.02) 4px);pointer-events:none;z-index:0;}
+
+#app{height:100%;display:flex;flex-direction:column;max-width:430px;margin:0 auto;position:relative;overflow:hidden;z-index:1;}
+#app::before,#app::after{content:’’;position:absolute;width:18px;height:18px;z-index:200;pointer-events:none;}
+#app::before{top:0;left:0;border-top:1.5px solid var(–teal);border-left:1.5px solid var(–teal);}
+#app::after{top:0;right:0;border-top:1.5px solid var(–teal);border-right:1.5px solid var(–teal);}
+
+.screens{flex:1;overflow:hidden;position:relative;}
+.screen{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding-bottom:calc(var(–nav-h) + var(–safe) + 12px);opacity:0;pointer-events:none;transform:translateY(14px);transition:opacity .28s cubic-bezier(.4,0,.2,1),transform .28s cubic-bezier(.4,0,.2,1);scrollbar-width:none;}
+.screen::-webkit-scrollbar{display:none;}
+.screen.active{opacity:1;pointer-events:all;transform:translateY(0);}
+
+.screen-header{padding:48px 18px 12px;position:sticky;top:0;z-index:10;background:linear-gradient(to bottom,var(–void) 70%,transparent);}
+.hdr-label{font-family:var(–mono);font-size:10px;color:var(–teal);letter-spacing:2.5px;opacity:.65;margin-bottom:2px;}
+.hdr-title{font-family:var(–display);font-size:38px;letter-spacing:3px;line-height:1;}
+.hdr-sub{font-family:var(–mono);font-size:10px;color:var(–text2);margin-top:3px;letter-spacing:1px;}
+.hdr-row{display:flex;justify-content:space-between;align-items:flex-start;}
+
+.bottom-nav{position:absolute;bottom:0;left:0;right:0;height:calc(var(–nav-h) + var(–safe));background:rgba(2,4,8,.97);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(–border);display:flex;align-items:flex-start;padding-top:8px;padding-bottom:var(–safe);z-index:100;}
+.bottom-nav::before{content:’’;position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,var(–teal),transparent);opacity:.3;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 0;cursor:pointer;position:relative;}
+.nav-item svg{width:20px;height:20px;stroke:var(–text3);fill:none;stroke-width:1.6;transition:all .25s;}
+.nav-item span{font-family:var(–mono);font-size:8px;color:var(–text3);letter-spacing:1px;text-transform:uppercase;transition:color .25s;}
+.nav-item.active svg{stroke:var(–teal);filter:drop-shadow(0 0 5px var(–teal));}
+.nav-item.active span{color:var(–teal);}
+.nav-item.active::after{content:’’;position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:22px;height:2px;background:var(–teal);box-shadow:0 0 8px var(–teal);border-radius:0 0 2px 2px;}
+
+.panel{margin:0 14px 10px;background:var(–panel);border:1px solid var(–border2);border-radius:3px;padding:16px;position:relative;overflow:hidden;}
+.panel::before,.panel::after{content:’’;position:absolute;width:9px;height:9px;pointer-events:none;}
+.panel::before{top:-1px;left:-1px;border-top:1.5px solid var(–teal);border-left:1.5px solid var(–teal);opacity:.7;}
+.panel::after{bottom:-1px;right:-1px;border-bottom:1.5px solid var(–teal);border-right:1.5px solid var(–teal);opacity:.25;}
+.panel-amber{border-color:rgba(255,179,0,.18);background:linear-gradient(135deg,rgba(255,179,0,.04),var(–panel));}
+.panel-amber::before{border-color:var(–amber);}
+
+.sec-label{font-family:var(–mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(–teal);display:flex;align-items:center;gap:8px;padding:12px 14px 8px;opacity:.75;}
+.sec-label::after{content:’’;flex:1;height:1px;background:linear-gradient(90deg,var(–border),transparent);}
+.sec-label svg{width:11px;height:11px;stroke:var(–teal);fill:none;stroke-width:2;flex-shrink:0;}
+
+.tag{display:inline-flex;align-items:center;font-family:var(–mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:2px 7px;border-radius:2px;}
+.tag-teal{background:rgba(0,210,255,.08);color:var(–teal);border:1px solid rgba(0,210,255,.22);}
+.tag-amber{background:rgba(255,179,0,.08);color:var(–amber);border:1px solid rgba(255,179,0,.28);}
+.tag-red{background:rgba(255,61,61,.1);color:var(–red);border:1px solid rgba(255,61,61,.28);}
+.tag-green{background:rgba(0,255,136,.08);color:var(–green);border:1px solid rgba(0,255,136,.22);}
+.tag-ghost{background:rgba(255,255,255,.03);color:var(–text2);border:1px solid rgba(255,255,255,.07);}
+.tag-purple{background:rgba(155,89,255,.1);color:var(–purple);border:1px solid rgba(155,89,255,.28);}
+
+.prog-row{margin-bottom:14px;}
+.prog-hdr{display:flex;justify-content:space-between;margin-bottom:7px;}
+.prog-name{font-family:var(–ui);font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+.prog-val{font-family:var(–mono);font-size:11px;color:var(–text2);}
+.prog-val em{color:var(–teal);font-style:normal;}
+.prog-track{height:2px;background:rgba(255,255,255,.05);position:relative;}
+.prog-fill{height:100%;background:var(–teal);box-shadow:0 0 8px var(–teal);position:relative;transition:width .8s cubic-bezier(.4,0,.2,1);}
+.prog-fill::after{content:’’;position:absolute;right:0;top:50%;transform:translateY(-50%);width:5px;height:5px;border-radius:50%;background:var(–teal);box-shadow:0 0 8px var(–teal);}
+.prog-fill.amber{background:var(–amber);box-shadow:0 0 8px var(–amber);}
+.prog-fill.amber::after{background:var(–amber);box-shadow:0 0 8px var(–amber);}
+
+.live-pill{display:inline-flex;align-items:center;gap:5px;font-family:var(–mono);font-size:9px;letter-spacing:2px;color:var(–green);border:1px solid rgba(0,255,136,.28);padding:3px 9px;border-radius:2px;background:rgba(0,255,136,.04);}
+.live-dot{width:5px;height:5px;border-radius:50%;background:var(–green);box-shadow:0 0 5px var(–green);animation:blink 1.4s ease infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+.fab{width:38px;height:38px;background:rgba(0,210,255,.1);border:1px solid rgba(0,210,255,.28);border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .2s;flex-shrink:0;}
+.fab svg{width:17px;height:17px;stroke:var(–teal);fill:none;stroke-width:2.5;}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px);}
+.modal-overlay.hidden{display:none;}
+.modal{background:var(–panel);border:1px solid var(–border);border-radius:6px 6px 0 0;width:100%;max-width:430px;padding:20px;max-height:80vh;overflow-y:auto;}
+.modal::before{content:’’;position:absolute;top:-1px;left:-1px;width:9px;height:9px;border-top:1.5px solid var(–teal);border-left:1.5px solid var(–teal);}
+.modal-title{font-family:var(–display);font-size:22px;letter-spacing:2px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;}
+.modal-close{font-family:var(–mono);font-size:14px;color:var(–text2);cursor:pointer;padding:4px 8px;border:1px solid var(–border);border-radius:2px;}
+.modal label{font-family:var(–mono);font-size:10px;color:var(–text2);letter-spacing:1.5px;text-transform:uppercase;display:block;margin-bottom:5px;margin-top:12px;}
+.modal input,.modal select,.modal textarea{width:100%;background:var(–surface);border:1px solid var(–border);border-radius:3px;padding:10px 12px;font-family:var(–ui);font-size:15px;color:var(–text);outline:none;letter-spacing:.3px;}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:rgba(0,210,255,.4);}
+.modal select option{background:var(–panel);}
+.modal-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;padding:13px;background:var(–teal);color:var(–void);border:none;border-radius:3px;font-family:var(–display);font-size:17px;letter-spacing:2px;cursor:pointer;}
+.modal-btn-ghost{background:transparent;color:var(–red);border:1px solid rgba(255,61,61,.3);margin-top:8px;}
+
+/* TODAY */
+.g-time{font-family:var(–mono);font-size:11px;color:var(–teal);letter-spacing:3px;opacity:.65;margin-bottom:3px;}
+.g-title{font-family:var(–display);font-size:42px;letter-spacing:4px;line-height:1;margin-bottom:4px;}
+.g-date{font-family:var(–mono);font-size:10px;color:var(–text2);letter-spacing:1.5px;}
+
+.insight{margin:0 14px 10px;padding:13px 14px;background:linear-gradient(135deg,rgba(0,210,255,.06),rgba(155,89,255,.03));border:1px solid rgba(0,210,255,.13);border-left:2px solid var(–teal);border-radius:0 3px 3px 0;display:flex;gap:11px;align-items:flex-start;}
+.insight p{font-family:var(–ui);font-size:14px;font-weight:500;line-height:1.5;}
+
+.task-row{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid var(–border2);cursor:pointer;}
+.task-row:last-child{border-bottom:none;padding-bottom:0;}
+.task-row:first-child{padding-top:0;}
+.task-ind{width:2px;height:26px;flex-shrink:0;}
+.ind-red{background:var(–red);box-shadow:0 0 7px var(–red);}
+.ind-amber{background:var(–amber);box-shadow:0 0 7px var(–amber);}
+.task-body{flex:1;}
+.task-name{font-family:var(–ui);font-size:14px;font-weight:600;letter-spacing:.3px;margin-bottom:2px;}
+.task-meta{font-family:var(–mono);font-size:9px;letter-spacing:1.2px;}
+.task-meta.critical{color:var(–red);}
+.task-meta.high{color:var(–amber);}
+
+.training-panel{margin:0 14px 10px;background:var(–panel);border:1px solid rgba(255,179,0,.18);border-radius:3px;padding:15px;display:flex;justify-content:space-between;align-items:center;position:relative;overflow:hidden;}
+.training-panel::before{content:’’;position:absolute;top:-1px;left:-1px;width:9px;height:9px;border-top:1.5px solid var(–amber);border-left:1.5px solid var(–amber);}
+.training-panel::after{content:’’;position:absolute;bottom:-1px;right:-1px;width:9px;height:9px;border-bottom:1.5px solid var(–amber);border-right:1.5px solid var(–amber);opacity:.4;}
+
+.nut-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:13px;}
+.nut-cell{background:var(–surface);border:1px solid var(–border2);border-radius:3px;padding:9px;text-align:center;}
+.nut-val{font-family:var(–display);font-size:21px;letter-spacing:1px;line-height:1;}
+.nut-unit{font-family:var(–mono);font-size:10px;color:var(–text2);}
+.nut-lbl{font-family:var(–mono);font-size:8px;letter-spacing:1.5px;text-transform:uppercase;color:var(–text3);margin-top:3px;}
+
+.news-row{display:flex;gap:11px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(–border2);cursor:pointer;}
+.news-row:last-child{border-bottom:none;padding-bottom:0;}
+.news-row:first-child{padding-top:0;}
+.news-row-thumb{width:52px;height:52px;border-radius:4px;border:1px solid var(–border2);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.news-row-title{font-family:var(–ui);font-size:13px;font-weight:600;line-height:1.4;margin-bottom:3px;}
+.news-row-time{font-family:var(–mono);font-size:9px;color:var(–text2);}
+
+/* PLANNER */
+.tab-rail{display:flex;margin:0 14px 14px;border:1px solid var(–border);border-radius:3px;overflow:hidden;}
+.tab-btn{flex:1;padding:9px;font-family:var(–mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(–text2);text-align:center;cursor:pointer;transition:all .2s;border-right:1px solid var(–border);}
+.tab-btn:last-child{border-right:none;}
+.tab-btn.active{background:rgba(0,210,255,.09);color:var(–teal);}
+
+.week-nav-row{display:flex;align-items:center;justify-content:space-between;padding:0 14px 11px;}
+.wk-arrow{width:28px;height:28px;border:1px solid var(–border);border-radius:3px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:var(–mono);color:var(–text2);font-size:14px;}
+.wk-range{font-family:var(–mono);font-size:10px;color:var(–text2);letter-spacing:1px;}
+
+.day-strip{display:flex;gap:5px;padding:0 14px 14px;overflow-x:auto;scrollbar-width:none;}
+.day-strip::-webkit-scrollbar{display:none;}
+.day-chip{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:37px;padding:7px 3px;border:1px solid var(–border2);border-radius:3px;cursor:pointer;background:var(–panel);transition:all .2s;}
+.day-chip .dc-name{font-family:var(–mono);font-size:8px;color:var(–text2);letter-spacing:1px;}
+.day-chip .dc-num{font-family:var(–display);font-size:19px;letter-spacing:1px;line-height:1;}
+.day-chip .dc-dot{width:4px;height:4px;border-radius:50%;background:var(–teal);box-shadow:0 0 4px var(–teal);}
+.day-chip.today{border-color:var(–teal);background:rgba(0,210,255,.07);}
+.day-chip.today .dc-num{color:var(–teal);}
+.day-chip.selected{border-color:var(–amber);background:rgba(255,179,0,.07);}
+.day-chip.selected .dc-num{color:var(–amber);}
+
+.day-divider{margin:2px 14px 11px;display:flex;align-items:center;gap:9px;}
+.day-divider span{font-family:var(–mono);font-size:9px;color:var(–text2);letter-spacing:1.5px;white-space:nowrap;}
+.day-divider::before,.day-divider::after{content:’’;flex:1;height:1px;background:var(–border2);}
+
+.event-item{margin:0 14px 7px;background:var(–panel);border:1px solid var(–border2);border-left:2px solid var(–teal);border-radius:0 3px 3px 0;padding:11px 13px;display:flex;align-items:center;justify-content:space-between;}
+.event-item.amber{border-left-color:var(–amber);}
+.event-item.purple{border-left-color:var(–purple);}
+.ev-time{font-family:var(–mono);font-size:10px;color:var(–teal);letter-spacing:.5px;margin-bottom:3px;}
+.event-item.amber .ev-time{color:var(–amber);}
+.event-item.purple .ev-time{color:var(–purple);}
+.ev-title{font-family:var(–ui);font-size:15px;font-weight:600;letter-spacing:.3px;margin-bottom:2px;}
+.ev-type{font-family:var(–mono);font-size:9px;color:var(–text2);letter-spacing:.5px;}
+.ev-actions{display:flex;gap:10px;}
+.ev-actions svg{width:14px;height:14px;stroke:var(–text3);fill:none;stroke-width:1.8;cursor:pointer;}
+
+/* FITNESS */
+.wt-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:0 14px 13px;}
+.wt-cell{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(–panel);border:1px solid var(–border2);border-radius:3px;padding:7px 2px;cursor:pointer;transition:all .2s;}
+.wc-name{font-family:var(–mono);font-size:7px;color:var(–text2);letter-spacing:.8px;text-transform:uppercase;}
+.wc-type{font-family:var(–mono);font-size:6.5px;color:var(–text3);text-align:center;}
+.wt-cell.done{border-color:rgba(0,255,136,.28);}
+.wt-cell.done .wc-name{color:var(–green);}
+.wt-cell.today-wt{border-color:var(–amber);background:rgba(255,179,0,.05);}
+.wt-cell.today-wt .wc-name{color:var(–amber);}
+.wt-check{width:13px;height:13px;border-radius:50%;background:rgba(0,255,136,.12);border:1px solid var(–green);display:flex;align-items:center;justify-content:center;}
+.wt-check svg{width:7px;height:7px;stroke:var(–green);fill:none;stroke-width:3;}
+.wt-dot{width:5px;height:5px;border-radius:50%;background:var(–amber);box-shadow:0 0 5px var(–amber);}
+
+.meal-row{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(–border2);}
+.meal-row:last-child{border-bottom:none;padding-bottom:0;}
+.meal-row:first-child{padding-top:0;}
+.meal-bar{width:2px;align-self:stretch;min-height:34px;flex-shrink:0;}
+.meal-info{flex:1;}
+.meal-hdr{display:flex;align-items:center;gap:7px;margin-bottom:3px;}
+.meal-name-el{font-family:var(–ui);font-size:14px;font-weight:700;letter-spacing:.5px;}
+.meal-time-el{font-family:var(–mono);font-size:9px;color:var(–text2);}
+.meal-desc{font-family:var(–body);font-size:12px;color:var(–text2);line-height:1.4;}
+.meal-kcal{font-family:var(–display);font-size:22px;letter-spacing:1px;line-height:1;flex-shrink:0;}
+.meal-kcal-unit{font-family:var(–mono);font-size:8px;color:var(–text2);letter-spacing:1px;}
+.meal-edit-btn{background:none;border:none;cursor:pointer;padding:2px;}
+.meal-edit-btn svg{width:13px;height:13px;stroke:var(–text3);fill:none;stroke-width:2;}
+
+.meals-stats{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:1px;background:var(–border2);border-radius:3px;overflow:hidden;margin-bottom:13px;border:1px solid var(–border2);}
+.ms-item{background:var(–surface);padding:9px 7px;text-align:center;}
+.ms-val{font-family:var(–display);font-size:19px;letter-spacing:1px;line-height:1;}
+.ms-val.teal{color:var(–teal);text-shadow:0 0 10px var(–teal);}
+.ms-lbl{font-family:var(–mono);font-size:8px;color:var(–text3);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+
+/* NEWS */
+.filter-strip{display:flex;gap:5px;padding:0 14px 13px;overflow-x:auto;scrollbar-width:none;}
+.filter-strip::-webkit-scrollbar{display:none;}
+.f-chip{white-space:nowrap;padding:5px 11px;border:1px solid var(–border);border-radius:2px;font-family:var(–mono);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(–text2);cursor:pointer;background:var(–panel);transition:all .2s;}
+.f-chip.active{background:rgba(0,210,255,.09);color:var(–teal);border-color:rgba(0,210,255,.28);}
+
+.news-card{margin:0 14px 9px;background:var(–panel);border:1px solid var(–border2);border-radius:3px;overflow:hidden;cursor:pointer;position:relative;transition:border-color .2s;}
+.news-card::before{content:’’;position:absolute;top:-1px;left:-1px;width:7px;height:7px;border-top:1.5px solid var(–teal);border-left:1.5px solid var(–teal);opacity:.45;z-index:2;}
+.news-card:active{border-color:var(–teal);}
+.news-thumb{width:100%;height:140px;display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;overflow:hidden;}
+.news-thumb::after{content:’’;position:absolute;inset:0;background:linear-gradient(to bottom,transparent 40%,var(–panel));}
+.crit-badge{position:absolute;top:9px;right:9px;background:var(–red);color:white;font-family:var(–mono);font-size:8px;letter-spacing:2px;padding:3px 7px;border-radius:2px;z-index:3;box-shadow:0 0 10px rgba(255,61,61,.5);}
+.news-body{padding:11px 13px 13px;}
+.news-meta-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.news-source{font-family:var(–mono);font-size:9px;color:var(–text2);}
+.news-title{font-family:var(–ui);font-size:15px;font-weight:700;line-height:1.4;margin-bottom:7px;}
+.news-excerpt{font-family:var(–body);font-size:12px;color:var(–text2);line-height:1.5;margin-bottom:11px;}
+.news-footer{display:flex;justify-content:space-between;align-items:center;}
+.pf{font-family:var(–mono);font-size:9px;letter-spacing:1px;display:flex;align-items:center;gap:4px;}
+.pf::before{content:’’;width:5px;height:5px;border-radius:50%;}
+.pf-high::before{background:var(–amber);box-shadow:0 0 5px var(–amber);}.pf-high{color:var(–amber);}
+.pf-crit::before{background:var(–red);box-shadow:0 0 5px var(–red);}.pf-crit{color:var(–red);}
+.news-actions span{font-family:var(–mono);font-size:9px;color:var(–text2);cursor:pointer;margin-left:6px;padding:3px 7px;border:1px solid var(–border2);border-radius:2px;transition:all 0.2s;}
+.news-actions span:active{background:rgba(0,210,255,0.08);border-color:rgba(0,210,255,0.3);}
+.news-actions span:last-child{color:var(–teal);border-color:rgba(0,210,255,0.2);}
+.news-more-body{display:none;margin-top:11px;padding-top:11px;border-top:1px solid var(–border2);}
+.news-more-body.open{display:block;}
+.news-more-body p{font-family:var(–body);font-size:13px;color:var(–text2);line-height:1.6;margin-bottom:12px;}
+.news-more-body a{display:inline-flex;align-items:center;gap:5px;font-family:var(–mono);font-size:9px;color:var(–teal);letter-spacing:1px;text-decoration:none;border:1px solid rgba(0,210,255,0.25);padding:5px 12px;border-radius:2px;}
+.src-modal{position:fixed;inset:0;background:rgba(2,4,8,0.93);z-index:500;display:none;align-items:flex-end;justify-content:center;padding:0;}
+.src-modal.open{display:flex;}
+.src-box{background:var(–panel);border:1px solid var(–border);border-top-left-radius:12px;border-top-right-radius:12px;padding:24px 20px 36px;width:100%;max-width:430px;position:relative;}
+.src-box::before{content:’’;position:absolute;top:-1px;left:-1px;width:10px;height:10px;border-top:1.5px solid var(–teal);border-left:1.5px solid var(–teal);}
+.src-handle{width:36px;height:3px;background:var(–text3);border-radius:99px;margin:0 auto 20px;}
+.src-title{font-family:var(–display);font-size:22px;letter-spacing:2px;line-height:1.2;margin-bottom:6px;}
+.src-meta{font-family:var(–mono);font-size:10px;color:var(–teal);letter-spacing:0.5px;margin-bottom:12px;word-break:break-all;}
+.src-desc{font-family:var(–body);font-size:13px;color:var(–text2);line-height:1.6;margin-bottom:20px;}
+.src-btns{display:flex;gap:8px;}
+.src-open{flex:1;background:var(–teal);color:var(–void);border:none;border-radius:3px;padding:12px;font-family:var(–display);font-size:16px;letter-spacing:2px;cursor:pointer;}
+.src-close{background:var(–surface);color:var(–text2);border:1px solid var(–border);border-radius:3px;padding:12px 16px;font-family:var(–mono);font-size:10px;letter-spacing:1px;cursor:pointer;}
+
+/* ADVISOR */
+.advisor-status{font-family:var(–mono);font-size:10px;color:var(–text2);letter-spacing:1.5px;display:flex;align-items:center;gap:7px;margin-top:3px;}
+.status-dot{width:5px;height:5px;border-radius:50%;background:var(–green);box-shadow:0 0 6px var(–green);animation:blink 2s ease infinite;}
+.quick-cmds{display:flex;gap:5px;padding:0 14px 13px;overflow-x:auto;scrollbar-width:none;}
+.quick-cmds::-webkit-scrollbar{display:none;}
+.cmd-chip{white-space:nowrap;border:1px solid var(–border);border-radius:2px;padding:6px 11px;font-family:var(–mono);font-size:9px;letter-spacing:1px;color:var(–text2);cursor:pointer;background:var(–panel);}
+.cmd-chip:active{border-color:var(–teal);color:var(–teal);}
+.chat-area{padding:0 14px 13px;display:flex;flex-direction:column;gap:11px;min-height:160px;}
+.msg-bot{display:flex;flex-direction:column;gap:5px;max-width:84%;align-self:flex-start;}
+.msg-bot-hdr{display:flex;align-items:center;gap:7px;}
+.bot-avatar{width:24px;height:24px;border-radius:3px;background:linear-gradient(135deg,var(–teal),rgba(0,210,255,.35));display:flex;align-items:center;justify-content:center;font-family:var(–display);font-size:11px;letter-spacing:1px;color:var(–void);flex-shrink:0;}
+.msg-time-el{font-family:var(–mono);font-size:9px;color:var(–text3);}
+.bubble-bot{background:var(–surface);border:1px solid var(–border);border-radius:0 7px 7px 7px;padding:10px 13px;font-family:var(–ui);font-size:14px;font-weight:500;line-height:1.5;}
+.msg-user{max-width:80%;align-self:flex-end;background:rgba(0,210,255,.1);border:1px solid rgba(0,210,255,.22);border-radius:7px 0 7px 7px;padding:10px 13px;font-family:var(–ui);font-size:14px;font-weight:500;line-height:1.5;color:var(–teal);}
+.chat-wrap{margin:0 14px 10px;background:var(–panel);border:1px solid var(–border);border-radius:3px;padding:9px 11px;display:flex;align-items:center;gap:7px;}
+.chat-wrap:focus-within{border-color:rgba(0,210,255,.32);}
+.chat-inp{flex:1;background:none;border:none;outline:none;font-family:var(–ui);font-size:14px;color:var(–text);}
+.chat-inp::placeholder{color:var(–text3);font-family:var(–mono);font-size:11px;letter-spacing:1px;}
+.cbtn{width:30px;height:30px;border-radius:3px;border:1px solid var(–border);background:var(–surface);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.cbtn.send{background:var(–teal);border-color:var(–teal);}
+.cbtn svg{width:13px;height:13px;stroke:var(–text2);fill:none;stroke-width:2;}
+.cbtn.send svg{stroke:var(–void);}
+
+/* BRIEF */
+.brief-hero{display:flex;flex-direction:column;align-items:center;padding:16px 22px 20px;text-align:center;}
+.orb-wrap{position:relative;margin-bottom:20px;cursor:pointer;}
+.orb-ring{position:absolute;border-radius:50%;border:1px solid rgba(0,210,255,.13);top:50%;left:50%;transform:translate(-50%,-50%);animation:expand 3s ease infinite;}
+.orb-ring:nth-child(1){width:150px;height:150px;animation-delay:0s}
+.orb-ring:nth-child(2){width:178px;height:178px;animation-delay:.9s}
+.orb-ring:nth-child(3){width:206px;height:206px;animation-delay:1.8s}
+@keyframes expand{0%{opacity:.55;transform:translate(-50%,-50%) scale(.95)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.1)}}
+.orb{width:100px;height:100px;border-radius:50%;background:radial-gradient(circle at 35% 35%,rgba(0,210,255,.22),rgba(0,210,255,.03) 70%);border:1px solid rgba(0,210,255,.32);display:flex;align-items:center;justify-content:center;position:relative;z-index:1;box-shadow:0 0 35px rgba(0,210,255,.08);}
+.orb svg{width:34px;height:34px;stroke:var(–teal);fill:none;stroke-width:1.5;filter:drop-shadow(0 0 7px var(–teal));}
+.brief-title{font-family:var(–display);font-size:28px;letter-spacing:4px;margin-bottom:5px;}
+.brief-sub{font-family:var(–mono);font-size:10px;color:var(–text2);letter-spacing:1.5px;line-height:1.7;margin-bottom:20px;}
+.brief-item{background:var(–panel);border:1px solid var(–border2);border-radius:3px;padding:12px 13px;margin-bottom:7px;display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;position:relative;}
+.brief-item::before{content:’’;position:absolute;top:-1px;left:-1px;width:7px;height:7px;border-top:1.5px solid var(–teal);border-left:1.5px solid var(–teal);opacity:.45;}
+.brief-icon{width:32px;height:32px;background:var(–surface);border:1px solid var(–border);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.brief-icon svg{width:15px;height:15px;stroke:var(–teal);fill:none;stroke-width:1.8;}
+.brief-info h4{font-family:var(–ui);font-size:14px;font-weight:700;letter-spacing:.4px;margin-bottom:2px;}
+.brief-info p{font-family:var(–mono);font-size:9px;color:var(–text2);letter-spacing:.5px;line-height:1.5;}
+.play-btn{display:flex;align-items:center;gap:9px;background:var(–teal);color:var(–void);border:none;border-radius:3px;padding:13px 30px;font-family:var(–display);font-size:17px;letter-spacing:3px;cursor:pointer;margin:8px auto 0;box-shadow:0 0 18px rgba(0,210,255,.28);}
+.play-btn svg{width:16px;height:16px;stroke:var(–void);fill:var(–void);stroke-width:2;}
+.stop-btn{display:flex;align-items:center;gap:9px;background:rgba(255,61,61,.15);color:var(–red);border:1px solid rgba(255,61,61,.3);border-radius:3px;padding:10px 24px;font-family:var(–display);font-size:15px;letter-spacing:2px;cursor:pointer;margin:8px auto 0;}
+
+/* SETTINGS */
+.settings-group{margin:0 14px 15px;}
+.sg-title{font-family:var(–mono);font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(–text3);padding:0 3px 7px;}
+.si{background:var(–panel);border-bottom:1px solid var(–border2);padding:13px;display:flex;align-items:center;gap:11px;cursor:pointer;}
+.si:first-of-type{border-radius:3px 3px 0 0;border-top:1px solid var(–border2);border-left:1px solid var(–border2);border-right:1px solid var(–border2);}
+.si:last-of-type{border-radius:0 0 3px 3px;border-left:1px solid var(–border2);border-right:1px solid var(–border2);}
+.si:only-of-type{border-radius:3px;border:1px solid var(–border2);}
+.si:not(:first-of-type):not(:last-of-type){border-left:1px solid var(–border2);border-right:1px solid var(–border2);}
+.si-ico{width:28px;height:28px;background:var(–surface);border:1px solid var(–border);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.si-ico svg{width:13px;height:13px;stroke:var(–teal);fill:none;stroke-width:2;}
+.si-lbl{flex:1;font-family:var(–ui);font-size:14px;font-weight:600;letter-spacing:.3px;}
+.si-val{font-family:var(–mono);font-size:10px;color:var(–text2);}
+.tog{width:40px;height:22px;background:var(–surface2);border:1px solid var(–border);border-radius:2px;position:relative;cursor:pointer;transition:all .2s;flex-shrink:0;}
+.tog.on{background:rgba(0,210,255,.12);border-color:rgba(0,210,255,.35);}
+.tog::after{content:’’;position:absolute;top:2px;left:2px;width:16px;height:16px;background:var(–text3);border-radius:1px;transition:all .2s;}
+.tog.on::after{transform:translateX(18px);background:var(–teal);box-shadow:0 0 7px var(–teal);}
+</style>
+
+</head>
+<body>
+<div id="app">
+<div class="screens">
+
+<!-- ═══ TODAY ═══ -->
+
+<div class="screen active" id="s-today">
+  <div style="padding:48px 18px 14px;">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+      <div>
+        <div class="g-time" id="cur-time">--:--:--</div>
+        <div class="g-title">GOOD MORNING</div>
+        <div class="g-date" id="cur-date">LOADING...</div>
+      </div>
+      <span class="live-pill" style="margin-bottom:4px;"><span class="live-dot"></span>LIVE</span>
+    </div>
+  </div>
+
+  <div class="insight">
+    <div style="font-size:14px;flex-shrink:0;margin-top:2px;opacity:.8;">✦</div>
+    <p>Your 3 critical tasks all require deep focus — block 2–3 hour windows, not scattered 30-min slots.</p>
+  </div>
+
+  <div class="sec-label"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Top 3 Tasks</div>
+  <div class="panel" style="padding:9px 14px;">
+    <div class="task-row"><div class="task-ind ind-red"></div><div class="task-body"><div class="task-name">Finalize Q2 strategy deck</div><div class="task-meta critical">● CRITICAL</div></div><span style="color:var(--text3);font-family:var(--mono)">›</span></div>
+    <div class="task-row"><div class="task-ind ind-amber"></div><div class="task-body"><div class="task-name">Review autonomous systems brief</div><div class="task-meta high">● HIGH</div></div><span style="color:var(--text3);font-family:var(--mono)">›</span></div>
+    <div class="task-row"><div class="task-ind ind-red"></div><div class="task-body"><div class="task-name">Send RFP response to DHS</div><div class="task-meta critical">● CRITICAL</div></div><span style="color:var(--text3);font-family:var(--mono)">›</span></div>
+  </div>
+
+  <div class="sec-label"><svg viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M3 12h18M8 9V6.5M16 9V6.5M8 15v2.5M16 15v2.5"/></svg>Today's Training</div>
+  <div class="training-panel">
+    <div><span class="tag tag-amber" id="today-wt-tag">UPPER</span><div style="font-family:var(--display);font-size:28px;letter-spacing:3px;margin:5px 0 2px;" id="today-wt-day">FRIDAY</div><div style="font-family:var(--mono);font-size:10px;color:var(--text2);letter-spacing:1px;" id="today-wt-type">UPPER BODY STRENGTH</div></div>
+    <div style="background:var(--surface);border:1px solid var(--border2);border-radius:3px;padding:11px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;">
+      <svg viewBox="0 0 24 24" style="width:17px;height:17px;stroke:var(--text2);fill:none;stroke-width:1.6;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span style="font-family:var(--mono);font-size:9px;color:var(--text2);letter-spacing:1.2px;">PENDING</span>
+    </div>
+  </div>
+
+  <div class="sec-label"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/></svg>Nutrition</div>
+  <div class="panel">
+    <div class="prog-row"><div class="prog-hdr"><span class="prog-name">Calories</span><span class="prog-val"><em id="cal-done">0</em> / <span id="cal-goal">2600</span> kcal</span></div><div class="prog-track"><div class="prog-fill" id="cal-bar" style="width:0%"></div></div></div>
+    <div class="prog-row" style="margin-bottom:0"><div class="prog-hdr"><span class="prog-name">Protein</span><span class="prog-val"><em style="color:var(--amber)" id="prot-done">0</em> / <span id="prot-goal">200</span>g</span></div><div class="prog-track"><div class="prog-fill amber" id="prot-bar" style="width:0%"></div></div></div>
+    <div class="nut-grid">
+      <div class="nut-cell"><div class="nut-val" id="carb-val">0<span class="nut-unit">g</span></div><div class="nut-lbl">Carbs</div></div>
+      <div class="nut-cell"><div class="nut-val" id="fat-val">0<span class="nut-unit">g</span></div><div class="nut-lbl">Fat</div></div>
+      <div class="nut-cell"><div class="nut-val" id="meals-count" style="color:var(--teal);text-shadow:0 0 10px var(--teal)">4</div><div class="nut-lbl">Meals</div></div>
+    </div>
+  </div>
+
+  <div class="sec-label" style="justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:7px;"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:var(--teal);fill:none;stroke-width:2;flex-shrink:0;"><path d="M4 22h16a2 2 0 002-2V4a2 2 0 00-2-2H8a2 2 0 00-2 2v16a2 2 0 002 2z"/></svg>Top News</div>
+    <a href="#" onclick="nav('news');return false;" style="font-family:var(--mono);font-size:9px;color:var(--teal);text-decoration:none;letter-spacing:1px;">SEE ALL ›</a>
+  </div>
+  <div class="panel" style="padding:8px 13px;">
+    <div class="news-row" onclick="nav('news')"><div class="news-row-thumb" style="background:linear-gradient(135deg,#1a0a2e,#0d1a3a);">🤖</div><div><div style="margin-bottom:3px;"><span class="tag tag-teal">AI</span></div><div class="news-row-title">People prefer Amazon warehouses over data centers in their backyard</div><div class="news-row-time">25M AGO · TECHCRUNCH</div></div></div>
+    <div class="news-row" onclick="nav('news')"><div class="news-row-thumb" style="background:linear-gradient(135deg,#1a0a0a,#2d1a0a);">🛡️</div><div><div style="margin-bottom:3px;"><span class="tag tag-amber">DEFENSE</span></div><div class="news-row-title">Trump seeks to double ship requests in 2027 defense budget</div><div class="news-row-time">3H AGO · DEFENSE NEWS</div></div></div>
+    <div class="news-row" style="padding-bottom:3px;" onclick="nav('news')"><div class="news-row-thumb" style="background:linear-gradient(135deg,#0a0a1a,#001a2d);">🚀</div><div><div style="margin-bottom:3px;"><span class="tag tag-red">CRITICAL</span></div><div class="news-row-title">White House proposes steep NASA budget cuts again</div><div class="news-row-time">5H AGO · SPACENEWS</div></div></div>
+  </div>
+  <div style="height:8px"></div>
+</div>
+
+<!-- ═══ PLANNER ═══ -->
+
+<div class="screen" id="s-planner">
+  <div class="screen-header">
+    <div class="hdr-row">
+      <div><div class="hdr-label">// COMMAND LOG</div><div class="hdr-title">PLANNER</div><div class="hdr-sub">5 TASKS · 2 CRITICAL</div></div>
+      <button class="fab" style="margin-top:10px;" onclick="openAddEvent()"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+    </div>
+  </div>
+  <div class="tab-rail">
+    <div class="tab-btn active" onclick="switchTab(this,'week')">SCHEDULE</div>
+    <div class="tab-btn" onclick="switchTab(this,'tasks')">TASKS</div>
+  </div>
+  <div id="planner-week">
+    <div class="week-nav-row"><div class="wk-arrow" onclick="shiftWeek(-1)">‹</div><span class="wk-range" id="week-label"></span><div class="wk-arrow" onclick="shiftWeek(1)">›</div></div>
+    <div class="day-strip" id="day-strip"></div>
+    <div class="day-divider"><span id="selected-day-label">TODAY</span></div>
+    <div id="events-list"></div>
+  </div>
+  <div id="planner-tasks" style="display:none;padding:0 14px;">
+    <div class="panel" style="padding:9px 14px;">
+      <div class="task-row"><div class="task-ind ind-red"></div><div class="task-body"><div class="task-name">Finalize Q2 strategy deck</div><div class="task-meta critical">● CRITICAL</div></div></div>
+      <div class="task-row"><div class="task-ind ind-amber"></div><div class="task-body"><div class="task-name">Review autonomous systems brief</div><div class="task-meta high">● HIGH</div></div></div>
+      <div class="task-row"><div class="task-ind ind-red"></div><div class="task-body"><div class="task-name">Send RFP response to DHS</div><div class="task-meta critical">● CRITICAL</div></div></div>
+      <div class="task-row"><div class="task-ind" style="background:var(--text3)"></div><div class="task-body"><div class="task-name">Update Q1 metrics dashboard</div><div class="task-meta" style="color:var(--text3)">● NORMAL</div></div></div>
+      <div class="task-row"><div class="task-ind" style="background:var(--text3)"></div><div class="task-body"><div class="task-name">Schedule team offsites</div><div class="task-meta" style="color:var(--text3)">● NORMAL</div></div></div>
+    </div>
+  </div>
+  <div style="height:8px"></div>
+</div>
+
+<!-- ═══ FITNESS ═══ -->
+
+<div class="screen" id="s-fitness">
+  <div class="screen-header"><div class="hdr-label">// PHYSICAL OPS</div><div class="hdr-title">FITNESS</div><div class="hdr-sub" id="fitness-sub">2/7 SESSIONS THIS WEEK</div></div>
+  <div class="sec-label"><svg viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M3 12h18M8 9V6.5M16 9V6.5M8 15v2.5M16 15v2.5"/></svg>Weekly Training Plan</div>
+  <div class="wt-grid" id="wt-grid"></div>
+
+  <div class="panel panel-amber" id="active-workout-card"></div>
+
+  <div class="sec-label" style="justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:7px;"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:var(--teal);fill:none;stroke-width:2;flex-shrink:0;"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/></svg>MEAL PLAN</div>
+    <button onclick="openAddMeal()" style="background:rgba(0,210,255,.08);border:1px solid rgba(0,210,255,.22);color:var(--teal);padding:3px 10px;border-radius:2px;font-family:var(--mono);font-size:9px;letter-spacing:1px;cursor:pointer;">+ ADD MEAL</button>
+  </div>
+  <div class="panel" style="padding:0 13px;">
+    <div style="padding:11px 0 9px;">
+      <div class="meals-stats">
+        <div class="ms-item"><div class="ms-val" id="ms-done">0</div><div class="ms-lbl">DONE</div></div>
+        <div class="ms-item"><div class="ms-val" id="ms-upcoming">4</div><div class="ms-lbl">UPCOMING</div></div>
+        <div class="ms-item"><div class="ms-val" id="ms-missed">0</div><div class="ms-lbl">MISSED</div></div>
+        <div class="ms-item"><div class="ms-val teal" id="ms-kcal">0</div><div class="ms-lbl">KCAL</div></div>
+      </div>
+    </div>
+    <div id="meals-list"></div>
+  </div>
+
+  <div class="sec-label" style="margin-top:4px;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:7px;"><svg viewBox="0 0 24 24" style="width:11px;height:11px;stroke:var(--teal);fill:none;stroke-width:2;flex-shrink:0;"><path d="M12 20V10M18 20V4M6 20v-4"/></svg>NUTRITION GOALS</div>
+    <button onclick="openNutGoals()" style="background:rgba(0,210,255,.08);border:1px solid rgba(0,210,255,.22);color:var(--teal);padding:3px 10px;border-radius:2px;font-family:var(--mono);font-size:9px;letter-spacing:1px;cursor:pointer;">EDIT GOALS</button>
+  </div>
+  <div class="panel">
+    <div class="prog-row"><div class="prog-hdr"><span class="prog-name">Calories</span><span class="prog-val"><em id="f-cal-done">0</em> / <span id="f-cal-goal">2600</span> kcal</span></div><div class="prog-track"><div class="prog-fill" id="f-cal-bar" style="width:0%"></div></div></div>
+    <div class="prog-row" style="margin-bottom:0"><div class="prog-hdr"><span class="prog-name">Protein</span><span class="prog-val"><em style="color:var(--amber)" id="f-prot-done">0</em> / <span id="f-prot-goal">200</span>g</span></div><div class="prog-track"><div class="prog-fill amber" id="f-prot-bar" style="width:0%"></div></div></div>
+  </div>
+  <div style="height:8px"></div>
+</div>
+
+<!-- ═══ NEWS ═══ -->
+
+<div class="screen" id="s-news">
+  <div class="screen-header">
+    <div class="hdr-row">
+      <div><div class="hdr-label">// INTEL FEED</div><div class="hdr-title">NEWS</div><div class="hdr-sub">6 ARTICLES · 2 CRITICAL</div></div>
+      <div style="display:flex;gap:7px;align-items:center;margin-top:10px;">
+        <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+      </div>
+    </div>
+  </div>
+  <div class="filter-strip" id="filter-strip">
+    <div class="f-chip active" onclick="filterNews('all',this)">ALL</div>
+    <div class="f-chip" onclick="filterNews('defense',this)">🛡 DEFENSE</div>
+    <div class="f-chip" onclick="filterNews('unmanned',this)">✈ UNMANNED</div>
+    <div class="f-chip" onclick="filterNews('space',this)">🌌 SPACE</div>
+    <div class="f-chip" onclick="filterNews('markets',this)">📈 MARKETS</div>
+    <div class="f-chip" onclick="filterNews('fitness',this)">💪 FITNESS</div>
+  </div>
+  <div id="news-list"></div>
+  <div style="height:8px"></div>
+</div>
+
+<!-- ═══ ADVISOR ═══ -->
+
+<div class="screen" id="s-advisor">
+  <div class="screen-header"><div class="hdr-label">// AI COMMAND</div><div class="hdr-title">ADVISOR</div><div class="advisor-status"><span class="status-dot"></span>B1 · READY · <span style="color:var(--text3)">ONLINE</span></div></div>
+  <div class="quick-cmds">
+    <div class="cmd-chip" onclick="runCmd(this)">PREPARE FOR HARD SESSION</div>
+    <div class="cmd-chip" onclick="runCmd(this)">WHAT'S MY BIGGEST RISK?</div>
+    <div class="cmd-chip" onclick="runCmd(this)">SUMMARIZE MY WEEK</div>
+    <div class="cmd-chip" onclick="runCmd(this)">OPTIMIZE MY SCHEDULE</div>
+  </div>
+  <div class="chat-area" id="chat-messages"><div style="display:flex;flex-direction:column;gap:11px;" id="chat-inner">
+    <div class="msg-bot"><div class="msg-bot-hdr"><div class="bot-avatar">B1</div><span class="msg-time-el">00:00</span></div><div class="bubble-bot">Commander. Ready when you are.</div></div>
+  </div></div>
+  <div class="chat-wrap" style="margin-bottom:10px;">
+    <input class="chat-inp" id="chat-in" placeholder="ENTER COMMAND..."/>
+    <button class="cbtn" onclick="playBrief()"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg></button>
+    <button class="cbtn send" id="send-btn"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  </div>
+</div>
+
+<!-- ═══ BRIEF ═══ -->
+
+<div class="screen" id="s-brief">
+  <div class="screen-header"><div class="hdr-label">// MORNING DEBRIEF</div><div class="hdr-title">BRIEF</div><div class="hdr-sub">DAILY INTELLIGENCE REPORT</div></div>
+  <div class="brief-hero">
+    <div class="orb-wrap" onclick="playBrief()">
+      <div class="orb-ring"></div><div class="orb-ring"></div><div class="orb-ring"></div>
+      <div class="orb"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg></div>
+    </div>
+    <div class="brief-title">MORNING BRIEF</div>
+    <div class="brief-sub" id="brief-status-txt">TAP THE ORB OR HIT PLAY<br>TO HEAR YOUR DAILY INTEL REPORT</div>
+  </div>
+  <div style="padding:0 14px;">
+    <div class="brief-item"><div class="brief-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="brief-info"><h4>Today's Schedule</h4><p>5 EVENTS · MORNING WORKOUT AT 07:00, STANDUP AT 09:00</p></div></div>
+    <div class="brief-item"><div class="brief-icon"><svg viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M3 12h18M8 9V6.5M16 9V6.5M8 15v2.5M16 15v2.5"/></svg></div><div class="brief-info"><h4>Workout</h4><p id="brief-wt">UPPER BODY STRENGTH · PENDING</p></div></div>
+    <div class="brief-item"><div class="brief-icon"><svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 002-2V4a2 2 0 00-2-2H8a2 2 0 00-2 2v16a2 2 0 002 2z"/></svg></div><div class="brief-info"><h4>Top News</h4><p>2 CRITICAL · NASA BUDGET CUTS, DEFENSE SPENDING</p></div></div>
+    <div class="brief-item"><div class="brief-icon"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/></svg></div><div class="brief-info"><h4>Nutrition</h4><p id="brief-nut">4 MEALS PLANNED · TARGET 2600 KCAL</p></div></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:0;">
+      <button class="play-btn" id="play-btn" onclick="playBrief()"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>PLAY BRIEF</button>
+      <button class="stop-btn" id="stop-btn" style="display:none;" onclick="stopBrief()">■ STOP</button>
+    </div>
+  </div>
+  <div style="height:16px"></div>
+</div>
+
+<!-- ═══ SETTINGS ═══ -->
+
+<div class="screen" id="s-settings">
+  <div class="screen-header"><div class="hdr-label">// SYSTEM CONFIG</div><div class="hdr-title">SETTINGS</div><div class="hdr-sub">CONFIGURE COMMAND CENTER</div></div>
+  <div class="settings-group"><div class="sg-title">// PROFILE</div>
+    <div class="si"><div class="si-ico"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><span class="si-lbl">Name</span><span class="si-val">Commander</span><span style="color:var(--text3);font-family:var(--mono);font-size:13px;">›</span></div>
+    <div class="si"><div class="si-ico"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><span class="si-lbl">Email</span><span class="si-val">Set up</span><span style="color:var(--text3);font-family:var(--mono);font-size:13px;">›</span></div>
+  </div>
+  <div class="settings-group"><div class="sg-title">// NOTIFICATIONS</div>
+    <div class="si"><div class="si-ico"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></div><span class="si-lbl">Daily Brief</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="si"><div class="si-ico"><svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 002-2V4a2 2 0 00-2-2H8a2 2 0 00-2 2v16a2 2 0 002 2z"/></svg></div><span class="si-lbl">News Alerts</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="si"><div class="si-ico"><svg viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M3 12h18"/></svg></div><span class="si-lbl">Workout Reminders</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+  </div>
+  <div class="settings-group"><div class="sg-title">// INTEL INTERESTS</div>
+    <div class="si"><div class="si-ico"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><span class="si-lbl">Defense &amp; UAV</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="si"><div class="si-ico"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div><span class="si-lbl">Markets</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="si"><div class="si-ico"><svg viewBox="0 0 24 24"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/></svg></div><span class="si-lbl">Fitness &amp; Health</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+    <div class="si"><div class="si-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg></div><span class="si-lbl">Space</span><div class="tog on" onclick="this.classList.toggle('on')"></div></div>
+  </div>
+  <div class="settings-group"><div class="sg-title">// SYSTEM</div>
+    <div class="si"><div class="si-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div><span class="si-lbl">Version</span><span class="si-val" style="font-family:var(--mono);color:var(--teal);">v1.0.0</span></div>
+  </div>
+  <div style="height:8px"></div>
+</div>
+
+</div><!-- /screens -->
+
+<!-- NAV -->
+
+<nav class="bottom-nav">
+  <div class="nav-item active" onclick="nav('today')" id="nav-today"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>TODAY</span></div>
+  <div class="nav-item" onclick="nav('planner')" id="nav-planner"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg><span>PLANNER</span></div>
+  <div class="nav-item" onclick="nav('fitness')" id="nav-fitness"><svg viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M3 12h18M8 9V6.5M16 9V6.5M8 15v2.5M16 15v2.5"/></svg><span>FITNESS</span></div>
+  <div class="nav-item" onclick="nav('news')" id="nav-news"><svg viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 002-2V4a2 2 0 00-2-2H8a2 2 0 00-2 2v16a2 2 0 002 2zm0 0a2 2 0 01-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg><span>NEWS</span></div>
+  <div class="nav-item" onclick="nav('advisor')" id="nav-advisor"><svg viewBox="0 0 24 24"><path d="M12 2l1.5 4.5L18 8l-4.5 1.5L12 14l-1.5-4.5L6 8l4.5-1.5z"/></svg><span>ADVISOR</span></div>
+  <div class="nav-item" onclick="nav('brief')" id="nav-brief"><svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/></svg><span>BRIEF</span></div>
+  <div class="nav-item" onclick="nav('settings')" id="nav-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M19.07 19.07l-1.41-1.41M4.93 19.07l1.41-1.41M20 12h2M2 12h2M12 20v2M12 2v2"/></svg><span>SETTINGS</span></div>
+</nav>
+
+<!-- MODALS -->
+
+<div class="modal-overlay hidden" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal-content" style="position:relative;"></div>
+</div>
+</div>
+
+<!-- SOURCE MODAL -->
+
+<div class="src-modal" id="src-modal" onclick="closeSrcModal(event)">
+  <div class="src-box" onclick="event.stopPropagation()">
+    <div class="src-handle"></div>
+    <div class="src-title" id="src-title"></div>
+    <div class="src-meta" id="src-meta"></div>
+    <div class="src-desc" id="src-desc"></div>
+    <div class="src-btns">
+      <button class="src-open" id="src-open-btn">↗ OPEN SOURCE</button>
+      <button class="src-close" onclick="document.getElementById('src-modal').classList.remove('open')">✕ CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════
+// STATE
+// ════════════════════════════════
+const DAYS_SHORT = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const DAYS_FULL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MONTHS_SHORT = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+
+// Workout schedule: indexed by day of week (0=Sun)
+const workoutSchedule = [
+  {type:'Rest',label:'REST',tag:'ghost'},
+  {type:'Push',label:'PUSH',tag:'teal'},
+  {type:'Pull',label:'PULL',tag:'teal'},
+  {type:'Legs',label:'LEGS',tag:'purple'},
+  {type:'Rest',label:'REST',tag:'ghost'},
+  {type:'Upper',label:'UPPER',tag:'amber'},
+  {type:'Cardio',label:'CARDIO',tag:'green'},
+];
+const workoutDone = [false,false,false,false,false,false,false]; // Sun-Sat
+
+// Planner events per day-key "YYYY-MM-DD"
+const events = {};
+function todayKey(){
+  const n=new Date();
+  return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+}
+// Seed today's events
+const tk = todayKey();
+events[tk] = [
+  {id:1,time:'07:00',end:'08:00',title:'Morning Workout',type:'Workout',color:'amber'},
+  {id:2,time:'09:00',end:'09:15',title:'Team Standup',type:'Meeting',color:'teal'},
+  {id:3,time:'09:30',end:'12:00',title:'Deep Work Block',type:'Focus',color:'purple'},
+  {id:4,time:'13:00',end:'14:00',title:'Strategy Review',type:'Meeting',color:'teal'},
+  {id:5,time:'16:30',end:'17:00',title:'Weekly Wrap-up',type:'Review',color:'amber'},
+];
+
+// Planner state
+let weekOffset = 0;
+let selectedDate = new Date();
+
+// Meals
+let meals = [
+  {id:1,name:'Breakfast',time:'07:30',desc:'Greek yogurt, granola, blueberries, 2 eggs',kcal:520,color:'amber',done:false},
+  {id:2,name:'Lunch',time:'12:30',desc:'Grilled chicken breast, brown rice, broccoli, olive oil',kcal:680,color:'teal',done:false},
+  {id:3,name:'Snack',time:'16:00',desc:'Protein shake, banana, almonds',kcal:380,color:'green',done:false},
+  {id:4,name:'Dinner',time:'19:30',desc:'Salmon, sweet potato, asparagus, olive oil',kcal:620,color:'purple',done:false},
+];
+let nutGoals = {cal:2600, protein:200};
+
+// News articles
+const newsArticles = [
+  {id:1,cat:'space',tag:'SPACE',tagClass:'teal',emoji:'🚀',bg:'linear-gradient(135deg,#0a0a20,#001428)',title:'Italy\'s Argotec plans to scale Florida satellite facility to meet rising US demand',excerpt:'Italy\'s Argotec has opened its first U.S. satellite production facility near Kennedy Space Center, aiming to capture growing domestic demand.',full:'Italy\'s Argotec has opened its first U.S. satellite production facility near Kennedy Space Center. The company plans to scale operations significantly to meet rising demand from U.S. government and commercial customers. The facility will initially focus on small satellite assembly and testing, with plans to expand into full production within 18 months.',source:'SPACENEWS',age:'3H AGO',priority:'high',critical:false,url:'https://spacenews.com'},
+  {id:2,cat:'space',tag:'SPACE',tagClass:'teal',emoji:'🛸',bg:'linear-gradient(135deg,#050515,#0a0a2a)',title:'White House again proposes steep NASA budget cuts',excerpt:'The White House has proposed significant cuts to NASA funding for the second consecutive year, threatening major ongoing programs.',full:'The White House has proposed cuts of over 20% to NASA\'s annual budget for the second consecutive year. Programs at risk include the Gateway lunar station, Mars Sample Return, and several Earth science missions. Congressional sources indicate significant bipartisan resistance to the proposed reductions, though final budget negotiations remain ongoing.',source:'SPACENEWS',age:'5H AGO',priority:'critical',critical:true,url:'https://spacenews.com'},
+  {id:3,cat:'defense',tag:'DEFENSE',tagClass:'amber',emoji:'🛡️',bg:'linear-gradient(135deg,#1a0e00,#2a1800)',title:'Trump seeks to double number of ship requests with 2027 defense budget',excerpt:'The proposed defense budget includes a dramatic increase in naval ship procurement, drawing both support and criticism from Congress.',full:'The 2027 defense budget request includes funding for 12 new naval vessels, up from 6 in the previous cycle. The proposal emphasizes destroyers and submarines as part of the Pacific deterrence strategy. Analysts note the request faces scrutiny over shipyard capacity constraints that may limit actual delivery timelines.',source:'DEFENSE NEWS',age:'3H AGO',priority:'high',critical:false,url:'https://www.defensenews.com'},
+  {id:4,cat:'defense',tag:'DEFENSE',tagClass:'amber',emoji:'⚔️',bg:'linear-gradient(135deg,#1a0000,#2d0a0a)',title:'Trump\'s budget proposes massive defense spending with 10% cut to other programs',excerpt:'The administration\'s fiscal proposal allocates record funding to defense while making significant reductions across domestic spending.',full:'The administration\'s budget blueprint would increase defense spending to $950 billion while cutting non-defense discretionary programs by roughly 10%. Agencies facing the deepest cuts include the EPA, Department of Education, and HUD. The proposal is expected to face significant opposition in the Senate where bipartisan majorities have historically protected domestic programs.',source:'DEFENSE NEWS',age:'4H AGO',priority:'critical',critical:true,url:'https://www.defensenews.com'},
+  {id:5,cat:'unmanned',tag:'UAV',tagClass:'teal',emoji:'✈️',bg:'linear-gradient(135deg,#001a1a,#002828)',title:'Pentagon accelerates autonomous drone program following recent field tests',excerpt:'Field evaluations showed significant performance gains in contested environments, accelerating the procurement timeline.',full:'Recent field evaluations of the Collaborative Combat Aircraft program demonstrated the ability of autonomous drones to operate effectively alongside manned fighters in contested electronic environments. Performance exceeded initial benchmarks, prompting program managers to accelerate the procurement timeline by approximately 18 months. Initial operational capability is now targeted for late 2027.',source:'BREAKING DEFENSE',age:'6H AGO',priority:'high',critical:false,url:'https://breakingdefense.com'},
+  {id:6,cat:'markets',tag:'MARKETS',tagClass:'green',emoji:'📈',bg:'linear-gradient(135deg,#001a0a,#002a14)',title:'S&P 500 hits new high amid defense sector surge',excerpt:'Markets closed at record levels driven by defense and aerospace stocks following the budget proposal announcement.',full:'The S&P 500 closed at a record high today as defense and aerospace stocks surged following the White House budget proposal. Lockheed Martin gained 4.2%, Northrop Grumman rose 3.8%, and General Dynamics added 3.1%. Analysts note that while the budget still faces Congressional approval, the direction of spending strongly favors prime defense contractors.',source:'BLOOMBERG',age:'2H AGO',priority:'high',critical:false,url:'https://bloomberg.com'},
+];
+
+let activeFilter = 'all';
+
+// ════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════
+function nav(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  document.getElementById('s-'+id).scrollTop=0;
+}
+
+function switchTab(btn,tab) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('planner-week').style.display=tab==='week'?'block':'none';
+  document.getElementById('planner-tasks').style.display=tab==='tasks'?'block':'none';
+}
+
+// ════════════════════════════════
+// CLOCK
+// ════════════════════════════════
+function tick() {
+  const now=new Date(),h=String(now.getHours()).padStart(2,'0'),m=String(now.getMinutes()).padStart(2,'0'),s=String(now.getSeconds()).padStart(2,'0');
+  const el=document.getElementById('cur-time');if(el)el.textContent=`${h}:${m}:${s}`;
+  const d=document.getElementById('cur-date');if(d)d.textContent=`${DAYS_SHORT[now.getDay()]} · ${MONTHS_SHORT[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+}
+tick();setInterval(tick,1000);
+
+// ════════════════════════════════
+// PLANNER
+// ════════════════════════════════
+function getWeekStart(offset) {
+  const now = new Date();
+  const day = now.getDay(); // 0=Sun
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - day + 1 + offset*7);
+  monday.setHours(0,0,0,0);
+  return monday;
+}
+
+function dateKey(d) {
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function renderPlanner() {
+  const ws = getWeekStart(weekOffset);
+  const we = new Date(ws); we.setDate(ws.getDate()+6);
+  document.getElementById('week-label').textContent =
+    `${MONTHS_SHORT[ws.getMonth()]} ${ws.getDate()} – ${MONTHS_SHORT[we.getMonth()]} ${we.getDate()}, ${we.getFullYear()}`;
+
+  const strip = document.getElementById('day-strip');
+  strip.innerHTML = '';
+  const today = new Date(); today.setHours(0,0,0,0);
+  const selKey = dateKey(selectedDate);
+
+  for(let i=0;i<7;i++){
+    const d = new Date(ws); d.setDate(ws.getDate()+i);
+    const isToday = d.getTime()===today.getTime();
+    const isSel = dateKey(d)===selKey;
+    const chip = document.createElement('div');
+    chip.className='day-chip'+(isToday?' today':'')+(isSel&&!isToday?' selected':'');
+    chip.innerHTML=`<div class="dc-name">${['MON','TUE','WED','THU','FRI','SAT','SUN'][i]}</div><div class="dc-num">${d.getDate()}</div><div class="dc-dot" style="${!isToday&&!events[dateKey(d)]?'background:var(--text3);box-shadow:none;':''}"></div>`;
+    const dc = new Date(d);
+    chip.onclick = ()=>{ selectedDate=dc; renderPlanner(); };
+    strip.appendChild(chip);
+  }
+
+  // Day label
+  const selD = selectedDate;
+  const isToday2 = selD.getTime()===today.getTime();
+  document.getElementById('selected-day-label').textContent =
+    `${DAYS_FULL[selD.getDay()].toUpperCase()}, ${MONTHS_SHORT[selD.getMonth()]} ${selD.getDate()}${isToday2?' · TODAY':''}`;
+
+  // Events
+  const evList = document.getElementById('events-list');
+  evList.innerHTML='';
+  const dayEvts = events[dateKey(selD)] || [];
+  if(dayEvts.length===0){
+    evList.innerHTML=`<div style="padding:20px 14px;text-align:center;font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1.5px;">NO EVENTS SCHEDULED</div>`;
+    return;
+  }
+  dayEvts.forEach(ev=>{
+    const el=document.createElement('div');
+    el.className=`event-item ${ev.color}`;
+    el.innerHTML=`<div><div class="ev-time">${ev.time} → ${ev.end}</div><div class="ev-title">${ev.title}</div><div class="ev-type">${ev.type.toUpperCase()}</div></div><div class="ev-actions"><svg viewBox="0 0 24 24" onclick="editEvent(${ev.id})"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg><svg viewBox="0 0 24 24" onclick="deleteEvent(${ev.id})"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></div>`;
+    evList.appendChild(el);
+  });
+}
+
+function shiftWeek(dir){
+  weekOffset+=dir;
+  renderPlanner();
+}
+
+function openAddEvent(){
+  showModal(`
+    <div class="modal-title">ADD EVENT <span class="modal-close" onclick="closeModal()">✕ CLOSE</span></div>
+    <label>Event Title</label><input id="ev-title" placeholder="Morning Workout"/>
+    <label>Start Time</label><input id="ev-start" type="time" value="09:00"/>
+    <label>End Time</label><input id="ev-end" type="time" value="10:00"/>
+    <label>Type</label>
+    <select id="ev-type">
+      <option value="Workout">Workout</option><option value="Meeting">Meeting</option>
+      <option value="Focus">Focus</option><option value="Review">Review</option><option value="Other">Other</option>
+    </select>
+    <label>Color</label>
+    <select id="ev-color">
+      <option value="teal">Teal</option><option value="amber">Amber</option>
+      <option value="purple">Purple</option><option value="red">Red</option>
+    </select>
+    <button class="modal-btn" onclick="saveNewEvent()">+ ADD EVENT</button>
+  `);
+}
+
+function saveNewEvent(){
+  const title=document.getElementById('ev-title').value.trim();
+  if(!title)return;
+  const key=dateKey(selectedDate);
+  if(!events[key])events[key]=[];
+  const id=Date.now();
+  events[key].push({id,time:document.getElementById('ev-start').value,end:document.getElementById('ev-end').value,title,type:document.getElementById('ev-type').value,color:document.getElementById('ev-color').value});
+  closeModal();renderPlanner();
+}
+
+function editEvent(id){
+  const key=dateKey(selectedDate);
+  const ev=(events[key]||[]).find(e=>e.id===id);
+  if(!ev)return;
+  showModal(`
+    <div class="modal-title">EDIT EVENT <span class="modal-close" onclick="closeModal()">✕</span></div>
+    <label>Title</label><input id="ev-title" value="${ev.title}"/>
+    <label>Start Time</label><input id="ev-start" type="time" value="${ev.time}"/>
+    <label>End Time</label><input id="ev-end" type="time" value="${ev.end}"/>
+    <label>Type</label>
+    <select id="ev-type">
+      ${['Workout','Meeting','Focus','Review','Other'].map(t=>`<option${t===ev.type?' selected':''}>${t}</option>`).join('')}
+    </select>
+    <button class="modal-btn" onclick="updateEvent(${id})">SAVE CHANGES</button>
+    <button class="modal-btn modal-btn-ghost" onclick="deleteEvent(${id});closeModal();">DELETE EVENT</button>
+  `);
+}
+
+function updateEvent(id){
+  const key=dateKey(selectedDate);
+  const ev=(events[key]||[]).find(e=>e.id===id);
+  if(!ev)return;
+  ev.title=document.getElementById('ev-title').value;
+  ev.time=document.getElementById('ev-start').value;
+  ev.end=document.getElementById('ev-end').value;
+  ev.type=document.getElementById('ev-type').value;
+  closeModal();renderPlanner();
+}
+
+function deleteEvent(id){
+  const key=dateKey(selectedDate);
+  if(events[key])events[key]=events[key].filter(e=>e.id!==id);
+  renderPlanner();
+}
+
+// ════════════════════════════════
+// FITNESS
+// ════════════════════════════════
+function renderFitness(){
+  const today=new Date().getDay(); // 0=Sun
+  const dayMap=[0,1,2,3,4,5,6]; // Sun-Sat
+  const labels=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+
+  // Grid
+  const grid=document.getElementById('wt-grid');
+  grid.innerHTML='';
+  let doneCt=0;
+  dayMap.forEach((dow,i)=>{
+    const ws=workoutSchedule[dow];
+    const isToday=dow===today;
+    const done=workoutDone[dow];
+    if(done)doneCt++;
+    const cell=document.createElement('div');
+    cell.className='wt-cell'+(done?' done':'')+(isToday?' today-wt':'');
+    cell.innerHTML=`<div class="wc-name">${labels[dow]}</div><div class="wc-type">${ws.type}</div>${done?`<div class="wt-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>`:(isToday?`<div class="wt-dot"></div>`:'')}`;
+    cell.onclick=()=>openWorkoutEdit(dow);
+    grid.appendChild(cell);
+  });
+
+  document.getElementById('fitness-sub').textContent=`${doneCt}/7 SESSIONS THIS WEEK`;
+
+  // Active workout card (today)
+  const tw=workoutSchedule[today];
+  const isRest=tw.type==='Rest';
+  const card=document.getElementById('active-workout-card');
+  if(isRest){
+    card.className='panel';
+    card.innerHTML=`<div style="text-align:center;padding:10px 0;"><div style="font-family:var(--display);font-size:26px;letter-spacing:3px;color:var(--text2);">REST DAY</div><div style="font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1px;margin-top:6px;">RECOVERY IS PART OF THE PLAN</div></div>`;
+  } else {
+    card.className='panel panel-amber';
+    const done=workoutDone[today];
+    card.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <span class="tag tag-amber">${tw.label}</span>
+          <div style="font-family:var(--display);font-size:26px;letter-spacing:3px;margin:5px 0 2px;">${DAYS_FULL[today].toUpperCase()}</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text2);letter-spacing:1px;">${tw.type.toUpperCase()} SESSION</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+          <button onclick="toggleTodayWorkout()" style="background:${done?'rgba(0,255,136,.12)':'rgba(0,210,255,.09)'};border:1px solid ${done?'rgba(0,255,136,.3)':'rgba(0,210,255,.28)'};color:${done?'var(--green)':'var(--teal)'};padding:9px 14px;border-radius:3px;font-family:var(--display);font-size:14px;letter-spacing:2px;cursor:pointer;">${done?'✔ DONE':'MARK DONE'}</button>
+          <button onclick="openWorkoutEdit(${today})" style="background:none;border:1px solid var(--border);color:var(--text2);padding:5px 10px;border-radius:3px;font-family:var(--mono);font-size:9px;letter-spacing:1px;cursor:pointer;">EDIT WORKOUT</button>
+        </div>
+      </div>`;
+  }
+  renderMeals();
+}
+
+function toggleTodayWorkout(){
+  const today=new Date().getDay();
+  workoutDone[today]=!workoutDone[today];
+  renderFitness();
+}
+
+function openWorkoutEdit(dow){
+  const ws=workoutSchedule[dow];
+  showModal(`
+    <div class="modal-title">EDIT WORKOUT <span class="modal-close" onclick="closeModal()">✕</span></div>
+    <label>Day</label>
+    <input value="${DAYS_FULL[dow]}" disabled style="opacity:.5;"/>
+    <label>Workout Type</label>
+    <input id="wt-type" value="${ws.type}" placeholder="e.g. Push, Pull, Legs, Upper..."/>
+    <label>Status</label>
+    <select id="wt-done">
+      <option value="0"${!workoutDone[dow]?' selected':''}>Pending</option>
+      <option value="1"${workoutDone[dow]?' selected':''}>Done ✔</option>
+    </select>
+    <button class="modal-btn" onclick="saveWorkoutEdit(${dow})">SAVE</button>
+  `);
+}
+
+function saveWorkoutEdit(dow){
+  workoutSchedule[dow].type=document.getElementById('wt-type').value||workoutSchedule[dow].type;
+  workoutDone[dow]=document.getElementById('wt-done').value==='1';
+  closeModal();renderFitness();
+}
+
+// ════════════════════════════════
+// MEALS
+// ════════════════════════════════
+function renderMeals(){
+  const list=document.getElementById('meals-list');
+  list.innerHTML='';
+  let doneCal=0,doneCt=0,upcomingCt=0;
+  const now=new Date();
+
+  meals.forEach(m=>{
+    const [mh,mm]=m.time.split(':').map(Number);
+    const mTime=new Date();mTime.setHours(mh,mm,0,0);
+    const past=mTime<=now;
+    if(m.done){doneCal+=m.kcal;doneCt++;}
+    else if(!past)upcomingCt++;
+
+    const colMap={amber:'var(--amber)',teal:'var(--teal)',green:'var(--green)',purple:'var(--purple)',red:'var(--red)'};
+    const col=colMap[m.color]||'var(--teal)';
+    const tagMap={amber:'tag-amber',teal:'tag-teal',green:'tag-green',purple:'tag-purple'};
+
+    const row=document.createElement('div');
+    row.className='meal-row';
+    row.innerHTML=`
+      <div class="meal-bar" style="background:${col};box-shadow:0 0 5px ${col}"></div>
+      <div class="meal-info">
+        <div class="meal-hdr">
+          <span class="meal-name-el" style="color:${col}">${m.name}</span>
+          <span class="meal-time-el">${m.time}</span>
+          <span class="tag ${m.done?'tag-green':'tag-ghost'}">${m.done?'DONE':'PLANNED'}</span>
+        </div>
+        <div class="meal-desc">${m.desc}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
+        <div style="text-align:right;"><div class="meal-kcal">${m.kcal}</div><div class="meal-kcal-unit">KCAL</div></div>
+        <div style="display:flex;gap:6px;">
+          <button class="meal-edit-btn" onclick="toggleMealDone(${m.id})" title="${m.done?'Unmark':'Mark done'}">
+            <svg viewBox="0 0 24 24" style="stroke:${m.done?'var(--green)':'var(--text3)'}"><polyline points="20 6 9 17 4 12"/></svg>
+          </button>
+          <button class="meal-edit-btn" onclick="openEditMeal(${m.id})">
+            <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          </button>
+          <button class="meal-edit-btn" onclick="deleteMeal(${m.id})">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          </button>
+        </div>
+      </div>`;
+    list.appendChild(row);
+  });
+
+  // Stats
+  document.getElementById('ms-done').textContent=doneCt;
+  document.getElementById('ms-upcoming').textContent=upcomingCt;
+  document.getElementById('ms-missed').textContent=Math.max(0,meals.length-doneCt-upcomingCt);
+  document.getElementById('ms-kcal').textContent=doneCal;
+  document.getElementById('meals-count').textContent=meals.length;
+
+  // Progress bars
+  const calPct=Math.min(100,Math.round(doneCal/nutGoals.cal*100));
+  document.getElementById('f-cal-done').textContent=doneCal;
+  document.getElementById('f-cal-goal').textContent=nutGoals.cal;
+  document.getElementById('f-cal-bar').style.width=calPct+'%';
+  document.getElementById('cal-done').textContent=doneCal;
+  document.getElementById('cal-goal').textContent=nutGoals.cal;
+  document.getElementById('cal-bar').style.width=calPct+'%';
+
+  const protDone=meals.filter(m=>m.done).reduce((a,m)=>a+Math.round(m.kcal*.075),0);
+  const protPct=Math.min(100,Math.round(protDone/nutGoals.protein*100));
+  document.getElementById('f-prot-done').textContent=protDone;
+  document.getElementById('f-prot-goal').textContent=nutGoals.protein;
+  document.getElementById('f-prot-bar').style.width=protPct+'%';
+  document.getElementById('prot-done').textContent=protDone;
+  document.getElementById('prot-goal').textContent=nutGoals.protein;
+  document.getElementById('prot-bar').style.width=protPct+'%';
+
+  // Brief nutrition text
+  const bn=document.getElementById('brief-nut');
+  if(bn)bn.textContent=`${meals.length} MEALS PLANNED · TARGET ${nutGoals.cal} KCAL, ${nutGoals.protein}G PROTEIN`;
+}
+
+function toggleMealDone(id){
+  const m=meals.find(x=>x.id===id);
+  if(m)m.done=!m.done;
+  renderMeals();
+}
+
+function openAddMeal(){
+  showModal(`
+    <div class="modal-title">ADD MEAL <span class="modal-close" onclick="closeModal()">✕</span></div>
+    <label>Meal Name</label><input id="ml-name" placeholder="Breakfast"/>
+    <label>Time</label><input id="ml-time" type="time" value="08:00"/>
+    <label>Description</label><input id="ml-desc" placeholder="Oats, eggs, orange juice"/>
+    <label>Calories (kcal)</label><input id="ml-kcal" type="number" placeholder="500"/>
+    <label>Color</label>
+    <select id="ml-color">
+      <option value="amber">Amber</option><option value="teal">Teal</option>
+      <option value="green">Green</option><option value="purple">Purple</option>
+    </select>
+    <button class="modal-btn" onclick="saveNewMeal()">+ ADD MEAL</button>
+  `);
+}
+
+function saveNewMeal(){
+  const name=document.getElementById('ml-name').value.trim();
+  if(!name)return;
+  meals.push({id:Date.now(),name,time:document.getElementById('ml-time').value,desc:document.getElementById('ml-desc').value,kcal:parseInt(document.getElementById('ml-kcal').value)||0,color:document.getElementById('ml-color').value,done:false});
+  closeModal();renderMeals();
+}
+
+function openEditMeal(id){
+  const m=meals.find(x=>x.id===id);if(!m)return;
+  showModal(`
+    <div class="modal-title">EDIT MEAL <span class="modal-close" onclick="closeModal()">✕</span></div>
+    <label>Meal Name</label><input id="ml-name" value="${m.name}"/>
+    <label>Time</label><input id="ml-time" type="time" value="${m.time}"/>
+    <label>Description</label><input id="ml-desc" value="${m.desc}"/>
+    <label>Calories (kcal)</label><input id="ml-kcal" type="number" value="${m.kcal}"/>
+    <label>Color</label>
+    <select id="ml-color">
+      ${['amber','teal','green','purple'].map(c=>`<option value="${c}"${c===m.color?' selected':''}>${c.charAt(0).toUpperCase()+c.slice(1)}</option>`).join('')}
+    </select>
+    <button class="modal-btn" onclick="saveEditMeal(${id})">SAVE CHANGES</button>
+    <button class="modal-btn modal-btn-ghost" onclick="deleteMeal(${id});closeModal();">DELETE MEAL</button>
+  `);
+}
+
+function saveEditMeal(id){
+  const m=meals.find(x=>x.id===id);if(!m)return;
+  m.name=document.getElementById('ml-name').value||m.name;
+  m.time=document.getElementById('ml-time').value;
+  m.desc=document.getElementById('ml-desc').value;
+  m.kcal=parseInt(document.getElementById('ml-kcal').value)||m.kcal;
+  m.color=document.getElementById('ml-color').value;
+  closeModal();renderMeals();
+}
+
+function deleteMeal(id){meals=meals.filter(x=>x.id!==id);renderMeals();}
+
+function openNutGoals(){
+  showModal(`
+    <div class="modal-title">NUTRITION GOALS <span class="modal-close" onclick="closeModal()">✕</span></div>
+    <label>Daily Calorie Target (kcal)</label><input id="ng-cal" type="number" value="${nutGoals.cal}"/>
+    <label>Daily Protein Target (g)</label><input id="ng-prot" type="number" value="${nutGoals.protein}"/>
+    <button class="modal-btn" onclick="saveNutGoals()">SAVE GOALS</button>
+  `);
+}
+
+function saveNutGoals(){
+  nutGoals.cal=parseInt(document.getElementById('ng-cal').value)||nutGoals.cal;
+  nutGoals.protein=parseInt(document.getElementById('ng-prot').value)||nutGoals.protein;
+  closeModal();renderMeals();
+}
+
+// ════════════════════════════════
+// NEWS
+// ════════════════════════════════
+function renderNews(filter){
+  const list=document.getElementById('news-list');
+  list.innerHTML='';
+  const articles=filter==='all'?newsArticles:newsArticles.filter(a=>a.cat===filter);
+  if(articles.length===0){
+    list.innerHTML=`<div style="padding:30px;text-align:center;font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1.5px;">NO ARTICLES IN THIS CATEGORY</div>`;
+    return;
+  }
+  articles.forEach(a=>{
+    const card=document.createElement('div');
+    card.className='news-card';
+    const cardId = 'card-' + Math.random().toString(36).slice(2);
+    card.innerHTML=`
+      <div class="news-thumb" style="background:${a.bg};">
+        <span style="position:relative;z-index:3;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5));">${a.emoji}</span>
+        ${a.critical?`<div class="crit-badge">CRITICAL</div>`:''}
+      </div>
+      <div class="news-body">
+        <div class="news-meta-row"><span class="tag tag-${a.tagClass}">${a.tag}</span><span class="news-source">${a.age} · ${a.source}</span></div>
+        <div class="news-title">${a.title}</div>
+        <div class="news-excerpt">${a.excerpt}</div>
+        <div class="news-footer">
+          <span class="pf pf-${a.priority==='critical'?'crit':'high'}">${a.priority.toUpperCase()}</span>
+          <div class="news-actions">
+            <span onclick="openSource('${a.title.replace(/'/g,"\\'")}','${a.source}','${a.url||'#'}','${a.excerpt.replace(/'/g,"\\'")}')">⊙ SOURCE</span>
+            <span id="more-btn-${cardId}" onclick="toggleMore('${cardId}',this)">MORE ↓</span>
+          </div>
+        </div>
+        <div class="news-more-body" id="more-${cardId}">
+          <p>${a.full || a.excerpt + ' This story continues to develop as officials respond to the latest developments. Analysis suggests significant downstream implications for the sector.'}</p>
+          <a href="${a.url||'#'}" target="_blank" rel="noopener">↗ READ FULL ARTICLE</a>
+        </div>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+function toggleMore(id, btn) {
+  const body = document.getElementById('more-' + id);
+  if (!body) return;
+  const isOpen = body.classList.toggle('open');
+  btn.textContent = isOpen ? 'LESS ↑' : 'MORE ↓';
+}
+
+function openSource(title, source, url, desc) {
+  document.getElementById('src-title').textContent = title;
+  document.getElementById('src-meta').textContent = source + (url && url !== '#' ? ' · ' + url : '');
+  document.getElementById('src-desc').textContent = desc;
+  const openBtn = document.getElementById('src-open-btn');
+  if (url && url !== '#') {
+    openBtn.onclick = () => window.open(url, '_blank');
+    openBtn.style.opacity = '1';
+    openBtn.style.cursor = 'pointer';
+  } else {
+    openBtn.onclick = () => alert('Full article URL not available in demo mode.');
+  }
+  document.getElementById('src-modal').classList.add('open');
+}
+
+function closeSrcModal(e) {
+  if (e.target === document.getElementById('src-modal')) {
+    document.getElementById('src-modal').classList.remove('open');
+  }
+}
+
+function filterNews(cat,el){
+  activeFilter=cat;
+  document.querySelectorAll('.f-chip').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  renderNews(cat);
+}
+
+// ════════════════════════════════
+// BRIEF / VOICE
+// ════════════════════════════════
+let speaking=false;
+
+function playBrief(){
+  if(!window.speechSynthesis){alert('Text-to-speech is not supported in this browser.');return;}
+  window.speechSynthesis.cancel();
+
+  const today=new Date().getDay();
+  const wt=workoutSchedule[today];
+  const doneMeals=meals.filter(m=>m.done).length;
+
+  const text=[
+    'Attention Commander. This is your morning intelligence brief.',
+    `Today is ${DAYS_FULL[today]}, ${MONTHS[new Date().getMonth()]} ${new Date().getDate()}.`,
+    `Workout: ${wt.type === 'Rest' ? 'Rest day. Recovery is part of the plan.' : wt.type + ' session is scheduled. Status: ' + (workoutDone[today]?'Complete.':'Pending.')}`,
+    `Tasks: 3 items flagged. Finalize Q2 strategy deck, critical. Send RFP response to DHS, critical. Review autonomous systems brief, high priority.`,
+    `News: 2 critical items. White House proposes steep NASA budget cuts for the second consecutive year. Defense budget pushes major ship procurement increase.`,
+    `Nutrition: ${doneMeals} of ${meals.length} meals complete. Calorie target is ${nutGoals.cal} calories. Protein target is ${nutGoals.protein} grams.`,
+    'End of brief. Execute with precision.'
+  ].join(' ');
+
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US'; // FORCE ENGLISH
+  u.rate=0.92;
+  u.pitch=0.95;
+
+  // Try to pick an English voice explicitly
+  const voices=window.speechSynthesis.getVoices();
+  const enVoice=voices.find(v=>v.lang.startsWith('en-')&&v.name.toLowerCase().includes('google'))
+    ||voices.find(v=>v.lang.startsWith('en-'))
+    ||voices[0];
+  if(enVoice)u.voice=enVoice;
+
+  u.onstart=()=>{
+    speaking=true;
+    const pb=document.getElementById('play-btn');if(pb)pb.style.display='none';
+    const sb=document.getElementById('stop-btn');if(sb)sb.style.display='flex';
+    const st=document.getElementById('brief-status-txt');if(st)st.textContent='PLAYING BRIEF...';
+  };
+  u.onend=()=>{
+    speaking=false;
+    const pb=document.getElementById('play-btn');if(pb)pb.style.display='flex';
+    const sb=document.getElementById('stop-btn');if(sb)sb.style.display='none';
+    const st=document.getElementById('brief-status-txt');if(st)st.textContent='TAP THE ORB OR HIT PLAY\nTO HEAR YOUR DAILY INTEL REPORT';
+  };
+
+  // Voices may not be loaded yet on iOS, so retry
+  if(voices.length===0){
+    window.speechSynthesis.onvoiceschanged=()=>{
+      const v2=window.speechSynthesis.getVoices().find(v=>v.lang.startsWith('en-'));
+      if(v2)u.voice=v2;
+      window.speechSynthesis.speak(u);
+    };
+  } else {
+    window.speechSynthesis.speak(u);
+  }
+}
+
+function stopBrief(){
+  window.speechSynthesis.cancel();
+  speaking=false;
+  const pb=document.getElementById('play-btn');if(pb)pb.style.display='flex';
+  const sb=document.getElementById('stop-btn');if(sb)sb.style.display='none';
+  const st=document.getElementById('brief-status-txt');if(st)st.textContent='TAP THE ORB OR HIT PLAY\nTO HEAR YOUR DAILY INTEL REPORT';
+}
+
+// ════════════════════════════════
+// ADVISOR CHAT
+// ════════════════════════════════
+function runCmd(chip){
+  document.getElementById('chat-in').value=chip.textContent;
+  sendMsg();
+}
+
+document.getElementById('send-btn').addEventListener('click',sendMsg);
+document.getElementById('chat-in').addEventListener('keydown',e=>{if(e.key==='Enter')sendMsg();});
+
+function sendMsg(){
+  const inp=document.getElementById('chat-in'),text=inp.value.trim();
+  if(!text)return;
+  inp.value='';
+  const inner=document.getElementById('chat-inner');
+
+  const u=document.createElement('div');u.className='msg-user';u.textContent=text;inner.appendChild(u);
+
+  const t=document.createElement('div');t.className='msg-bot';
+  t.innerHTML=`<div class="msg-bot-hdr"><div class="bot-avatar">B1</div></div><div class="bubble-bot" style="font-family:var(--mono);font-size:10px;color:var(--text2);letter-spacing:1px;">PROCESSING ···</div>`;
+  inner.appendChild(t);
+  const s=document.getElementById('s-advisor');s.scrollTop=s.scrollHeight;
+
+  setTimeout(()=>{
+    t.remove();
+    const now=new Date(),ts=`${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    const b=document.createElement('div');b.className='msg-bot';
+    b.innerHTML=`<div class="msg-bot-hdr"><div class="bot-avatar">B1</div><span class="msg-time-el">${ts}</span></div><div class="bubble-bot">${getReply(text)}</div>`;
+    inner.appendChild(b);s.scrollTop=s.scrollHeight;
+  },1100);
+}
+
+function getReply(msg){
+  const m=msg.toLowerCase();
+  const today=new Date().getDay();
+  const wt=workoutSchedule[today];
+  if(m.includes('workout')||m.includes('train')||m.includes('session')||m.includes('prepare'))
+    return`Today: ${wt.type==='Rest'?'Rest day. Let the body recover — active recovery and mobility are green.':wt.type+' session. Push compound movements first. You\'ve completed '+workoutDone.filter(Boolean).length+'/7 this week. Don\'t break the streak.'}`;
+  if(m.includes('news')||m.includes('intel'))
+    return'Critical: NASA faces steep budget cuts — second year running. High: Defense budget pushing major ship procurement. Monitor UAV sector during Congressional markup.';
+  if(m.includes('task')||m.includes('risk')||m.includes('priority'))
+    return'3 critical items: Q2 strategy deck and DHS RFP both flagged Critical. Autonomous systems brief is High. Block 2–3 hour deep work windows — scattered slots won\'t cut it.';
+  if(m.includes('nutrition')||m.includes('eat')||m.includes('food')||m.includes('meal'))
+    return`${meals.filter(x=>x.done).length} of ${meals.length} meals complete. Running at ${meals.filter(x=>x.done).reduce((a,m)=>a+m.kcal,0)} kcal consumed. Target is ${nutGoals.cal} kcal and ${nutGoals.protein}g protein. Stay on track.`;
+  if(m.includes('schedule')||m.includes('today')||m.includes('week')||m.includes('summarize'))
+    return'5 events scheduled today. Workout at 0700, standup 0900, deep work 0930–1200, strategy review 1300, wrap-up 1630. Dense day — protect that focus block at all costs.';
+  if(m.includes('optimize'))
+    return'Recommendation: batch your meetings to the morning. Reserve 0930–1200 as a hard focus block — no interruptions. Your 3 critical tasks need sustained attention, not fragments.';
+  return'Understood, Commander. Standing by. Give me a specific intel request or command.';
+}
+
+// ════════════════════════════════
+// MODAL
+// ════════════════════════════════
+function showModal(html){
+  document.getElementById('modal-content').innerHTML=html;
+  document.getElementById('modal-overlay').classList.remove('hidden');
+}
+function closeModal(e){
+  if(e&&e.target!==document.getElementById('modal-overlay'))return;
+  document.getElementById('modal-overlay').classList.add('hidden');
+}
+
+// ════════════════════════════════
+// INIT
+// ════════════════════════════════
+renderPlanner();
+renderFitness();
+renderNews('all');
+renderMeals();
+</script>
+
+</body>
+</html>
